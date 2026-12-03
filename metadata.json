@@ -1,0 +1,6 @@
+{
+  "name": "SpeakMate AI",
+  "description": "AI-powered English speaking and conversation practice coach with voice tutoring, grammar feedback, Urdu support, interview prep, and IELTS-style practice.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

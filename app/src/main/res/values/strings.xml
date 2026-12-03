@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">SpeakMate AI</string>
+    <string name="app_tagline">Speak English. Practice Daily. Improve Naturally.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_speak">Speak</string>
+    <string name="nav_practice">Practice</string>
+    <string name="nav_vocab">Vocab</string>
+    <string name="nav_progress">Progress</string>
+    <string name="start_speaking">Start Speaking</string>
+    <string name="daily_lesson">Daily Lesson</string>
+    <string name="practice_conversation">Practice Conversation</string>
+    <string name="interview_practice">Interview Practice</string>
+    <string name="vocabulary">Vocabulary</string>
+    <string name="my_progress">My Progress</string>
+    <string name="speakmate_pro">SpeakMate Pro</string>
+    <string name="ielts_disclaimer">AI-estimated practice score (not an official IELTS score)</string>
+    <string name="pronunciation_disclaimer">Practice guidance only — not medical or clinical speech assessment.</string>
+</resources>

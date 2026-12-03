@@ -1,0 +1,207 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCefrLevel(level) {
+      return level is string && level in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    }
+
+    function isValidScore(value) {
+      return value is int && value >= 0 && value <= 100;
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.ageRange is string && data.ageRange.size() >= 1 && data.ageRange.size() <= 20 &&
+             isValidCefrLevel(data.englishLevel) &&
+             isValidCefrLevel(data.estimatedLevel) &&
+             data.nativeLanguage is string && data.nativeLanguage.size() >= 1 && data.nativeLanguage.size() <= 30 &&
+             data.mainGoal is string && data.mainGoal.size() >= 1 && data.mainGoal.size() <= 50 &&
+             data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 5 && data.dailyGoalMinutes <= 120 &&
+             data.explanationLanguage is string && data.explanationLanguage in ['EN', 'UR'] &&
+             data.onboardingDone is bool &&
+             data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 10000 &&
+             data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 10000 &&
+             data.totalPracticeDays is int && data.totalPracticeDays >= 0 && data.totalPracticeDays <= 100000 &&
+             data.totalMinutesPracticed is int && data.totalMinutesPracticed >= 0 && data.totalMinutesPracticed <= 1000000 &&
+             data.minutesPracticedToday is int && data.minutesPracticedToday >= 0 && data.minutesPracticedToday <= 1440 &&
+             data.lastPracticeDate is string && data.lastPracticeDate.size() <= 20 &&
+             data.weeklyMinutes is list && data.weeklyMinutes.size() == 7 && data.weeklyMinutes[0] is int &&
+             isValidScore(data.latestSpeakingScore) &&
+             data.wordsLearnedCount is int && data.wordsLearnedCount >= 0 && data.wordsLearnedCount <= 100000 &&
+             data.lessonsCompletedCount is int && data.lessonsCompletedCount >= 0 && data.lessonsCompletedCount <= 10000 &&
+             data.planSummary is string && data.planSummary.size() <= 600;
+    }
+
+    function isValidPracticeSession(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.mode is string && data.mode in ['SPEAKING', 'INTERVIEW', 'IELTS', 'DAILY_LESSON'] &&
+             data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 100 &&
+             isValidScore(data.overallScore) &&
+             isValidScore(data.grammarScore) &&
+             isValidScore(data.vocabularyScore) &&
+             isValidScore(data.fluencyScore) &&
+             isValidScore(data.structureScore) &&
+             isValidScore(data.pronunciationScore) &&
+             isValidScore(data.confidenceScore) &&
+             isValidCefrLevel(data.estimatedLevel) &&
+             data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 180 &&
+             data.tips is list && data.tips.size() <= 5 && (data.tips.size() == 0 || data.tips[0] is string) &&
+             data.summaryFeedback is string && data.summaryFeedback.size() <= 1200;
+    }
+
+    function isValidVocabularyWord(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.word is string && data.word.size() >= 1 && data.word.size() <= 60 &&
+             data.pronunciation is string && data.pronunciation.size() <= 80 &&
+             data.englishMeaning is string && data.englishMeaning.size() >= 1 && data.englishMeaning.size() <= 300 &&
+             data.urduMeaning is string && data.urduMeaning.size() >= 1 && data.urduMeaning.size() <= 300 &&
+             data.exampleSentence is string && data.exampleSentence.size() >= 1 && data.exampleSentence.size() <= 400 &&
+             isValidCefrLevel(data.difficultyLevel) &&
+             data.mastered is bool &&
+             data.practiceCount is int && data.practiceCount >= 0 && data.practiceCount <= 10000;
+    }
+
+    // --- USER PROFILES & SUBCOLLECTIONS ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'ageRange', 'englishLevel', 'estimatedLevel',
+                         'nativeLanguage', 'mainGoal', 'dailyGoalMinutes', 'explanationLanguage',
+                         'onboardingDone', 'currentStreak', 'longestStreak', 'totalPracticeDays',
+                         'totalMinutesPracticed', 'minutesPracticedToday', 'lastPracticeDate',
+                         'weeklyMinutes', 'latestSpeakingScore', 'wordsLearnedCount',
+                         'lessonsCompletedCount', 'planSummary', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'ageRange', 'englishLevel', 'estimatedLevel',
+                         'nativeLanguage', 'mainGoal', 'dailyGoalMinutes', 'explanationLanguage',
+                         'onboardingDone', 'currentStreak', 'longestStreak', 'totalPracticeDays',
+                         'totalMinutesPracticed', 'minutesPracticedToday', 'lastPracticeDate',
+                         'weeklyMinutes', 'latestSpeakingScore', 'wordsLearnedCount',
+                         'lessonsCompletedCount', 'planSummary', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'ageRange', 'englishLevel', 'estimatedLevel',
+                         'nativeLanguage', 'mainGoal', 'dailyGoalMinutes', 'explanationLanguage',
+                         'onboardingDone', 'currentStreak', 'longestStreak', 'totalPracticeDays',
+                         'totalMinutesPracticed', 'minutesPracticedToday', 'lastPracticeDate',
+                         'weeklyMinutes', 'latestSpeakingScore', 'wordsLearnedCount',
+                         'lessonsCompletedCount', 'planSummary', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      match /sessions/{sessionId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(sessionId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(sessionId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'mode', 'topic', 'overallScore', 'grammarScore',
+                           'vocabularyScore', 'fluencyScore', 'structureScore',
+                           'pronunciationScore', 'confidenceScore', 'estimatedLevel',
+                           'durationMinutes', 'tips', 'summaryFeedback', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'mode', 'topic', 'overallScore', 'grammarScore',
+                           'vocabularyScore', 'fluencyScore', 'structureScore',
+                           'pronunciationScore', 'confidenceScore', 'estimatedLevel',
+                           'durationMinutes', 'tips', 'summaryFeedback', 'createdAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidPracticeSession(incoming());
+
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(sessionId) && request.auth.uid == userId;
+      }
+
+      match /vocabulary/{wordId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(wordId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(wordId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'word', 'pronunciation', 'englishMeaning', 'urduMeaning',
+                           'exampleSentence', 'difficultyLevel', 'mastered', 'practiceCount',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'word', 'pronunciation', 'englishMeaning', 'urduMeaning',
+                           'exampleSentence', 'difficultyLevel', 'mastered', 'practiceCount',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidVocabularyWord(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(wordId) &&
+                         isValidVocabularyWord(incoming()) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['mastered', 'practiceCount', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(wordId) && request.auth.uid == userId;
+      }
+    }
+
+    // --- READ-ONLY BACKEND SUBSCRIPTION PRICING CONFIG ---
+    match /app_config/{configId} {
+      allow get: if isSignedIn() && isValidId(configId) && configId == 'subscription';
+      allow list, create, update, delete: if false;
+    }
+  }
+}

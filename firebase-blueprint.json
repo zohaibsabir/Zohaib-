@@ -1,0 +1,153 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Learner profile, onboarding preferences, daily goal, CEFR level, and practice streaks.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "name": { "type": "string", "description": "Learner display name." },
+        "ageRange": { "type": "string", "description": "Selected age bracket." },
+        "englishLevel": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1", "C2"],
+          "description": "User-selected CEFR level."
+        },
+        "estimatedLevel": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1", "C2"],
+          "description": "AI-estimated CEFR level."
+        },
+        "nativeLanguage": { "type": "string", "description": "Learner native language (e.g. Urdu)." },
+        "mainGoal": { "type": "string", "description": "Primary English learning goal." },
+        "dailyGoalMinutes": { "type": "integer", "description": "Daily practice goal in minutes (5, 10, 15, 30)." },
+        "explanationLanguage": {
+          "type": "string",
+          "enum": ["EN", "UR"],
+          "description": "Language for grammar and feedback explanations."
+        },
+        "onboardingDone": { "type": "boolean", "description": "Whether initial onboarding has been completed." },
+        "currentStreak": { "type": "integer", "description": "Current consecutive practice day streak." },
+        "longestStreak": { "type": "integer", "description": "Longest consecutive practice day streak." },
+        "totalPracticeDays": { "type": "integer", "description": "Total distinct days practiced." },
+        "totalMinutesPracticed": { "type": "integer", "description": "Cumulative speaking minutes practiced." },
+        "minutesPracticedToday": { "type": "integer", "description": "Minutes practiced on lastPracticeDate." },
+        "lastPracticeDate": { "type": "string", "description": "YYYY-MM-DD of the most recent practice session." },
+        "weeklyMinutes": { "type": "array", "description": "7-day practice minutes list (Mon to Sun)." },
+        "latestSpeakingScore": { "type": "integer", "description": "Most recent overall speaking score (0-100)." },
+        "wordsLearnedCount": { "type": "integer", "description": "Count of vocabulary words learned or mastered." },
+        "lessonsCompletedCount": { "type": "integer", "description": "Number of daily lessons completed." },
+        "planSummary": { "type": "string", "description": "Personalized learning plan summary." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of profile creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last profile update." }
+      },
+      "required": [
+        "userId", "name", "ageRange", "englishLevel", "estimatedLevel",
+        "nativeLanguage", "mainGoal", "dailyGoalMinutes", "explanationLanguage",
+        "onboardingDone", "currentStreak", "longestStreak", "totalPracticeDays",
+        "totalMinutesPracticed", "minutesPracticedToday", "lastPracticeDate",
+        "weeklyMinutes", "latestSpeakingScore", "wordsLearnedCount",
+        "lessonsCompletedCount", "planSummary", "createdAt", "updatedAt"
+      ]
+    },
+    "PracticeSession": {
+      "title": "PracticeSession",
+      "description": "Completed speaking, interview, IELTS-style, or daily lesson score report.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "mode": {
+          "type": "string",
+          "enum": ["SPEAKING", "INTERVIEW", "IELTS", "DAILY_LESSON"],
+          "description": "Practice mode identifier."
+        },
+        "topic": { "type": "string", "description": "Conversation topic or role name." },
+        "overallScore": { "type": "integer", "description": "Overall score 0-100." },
+        "grammarScore": { "type": "integer", "description": "Grammar score 0-100." },
+        "vocabularyScore": { "type": "integer", "description": "Vocabulary score 0-100." },
+        "fluencyScore": { "type": "integer", "description": "Fluency score 0-100." },
+        "structureScore": { "type": "integer", "description": "Sentence structure score 0-100." },
+        "pronunciationScore": { "type": "integer", "description": "Estimated pronunciation score 0-100." },
+        "confidenceScore": { "type": "integer", "description": "Confidence score 0-100." },
+        "estimatedLevel": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1", "C2"],
+          "description": "Estimated CEFR level for the session."
+        },
+        "durationMinutes": { "type": "integer", "description": "Session duration in minutes." },
+        "tips": { "type": "array", "description": "Up to 5 actionable improvement tips." },
+        "summaryFeedback": { "type": "string", "description": "Narrative session summary and suggestions." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of session completion." }
+      },
+      "required": [
+        "userId", "mode", "topic", "overallScore", "grammarScore",
+        "vocabularyScore", "fluencyScore", "structureScore",
+        "pronunciationScore", "confidenceScore", "estimatedLevel",
+        "durationMinutes", "tips", "summaryFeedback", "createdAt"
+      ]
+    },
+    "VocabularyWord": {
+      "title": "VocabularyWord",
+      "description": "Saved personalized vocabulary item with English & Urdu meanings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "word": { "type": "string", "description": "Target English word or phrase." },
+        "pronunciation": { "type": "string", "description": "Phonetic guide." },
+        "englishMeaning": { "type": "string", "description": "Simple English definition." },
+        "urduMeaning": { "type": "string", "description": "Clear Urdu meaning." },
+        "exampleSentence": { "type": "string", "description": "Natural example sentence." },
+        "difficultyLevel": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1", "C2"],
+          "description": "CEFR difficulty tag."
+        },
+        "mastered": { "type": "boolean", "description": "Whether learner marked word as practiced/mastered." },
+        "practiceCount": { "type": "integer", "description": "Number of times practiced." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when saved." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": [
+        "userId", "word", "pronunciation", "englishMeaning", "urduMeaning",
+        "exampleSentence", "difficultyLevel", "mastered", "practiceCount",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "SubscriptionConfig": {
+      "title": "SubscriptionConfig",
+      "description": "Backend-configurable SpeakMate Pro pricing and free tier limits.",
+      "type": "object",
+      "properties": {
+        "monthlyPriceUsd": { "type": "number", "description": "Configured monthly price in USD." },
+        "yearlyPriceUsd": { "type": "number", "description": "Configured yearly price in USD." },
+        "monthlyProductId": { "type": "string", "description": "Play Console monthly subscription product ID." },
+        "yearlyProductId": { "type": "string", "description": "Play Console yearly subscription product ID." },
+        "freeDailyMinutes": { "type": "integer", "description": "Daily free speaking limit in minutes." },
+        "freeMaxWords": { "type": "integer", "description": "Maximum saved words on free plan." },
+        "yearlyDiscountLabel": { "type": "string", "description": "Badge text for yearly plan savings." }
+      },
+      "required": [
+        "monthlyPriceUsd", "yearlyPriceUsd", "monthlyProductId",
+        "yearlyProductId", "freeDailyMinutes", "freeMaxWords", "yearlyDiscountLabel"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user learning profile, onboarding choices, streaks, and progress metrics."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/PracticeSession" },
+      "description": "User-scoped speaking, interview, IELTS, and daily lesson score history."
+    },
+    "/users/{userId}/vocabulary/{wordId}": {
+      "schema": { "$ref": "#/entities/VocabularyWord" },
+      "description": "User-scoped saved vocabulary builder items with Urdu meanings."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/SubscriptionConfig" },
+      "description": "Read-only remote subscription pricing configuration (e.g. /app_config/subscription)."
+    }
+  }
+}
